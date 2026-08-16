@@ -12,6 +12,8 @@
     # Local modules
     ./desktop.nix
     ./gaming.nix
+    ./homeassistant.nix
+    ./server.nix
   ];
 
   config = {

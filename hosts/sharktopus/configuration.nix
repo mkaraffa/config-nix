@@ -27,6 +27,13 @@
   local.desktop.enable = true;
   local.gaming.enable = true;
 
+  # Always-on host duties + Home Assistant (see modules/server.nix).
+  local.server.enable = true;
+  # WoL needs a wired NIC; sharktopus is Wi-Fi-only for now. Set this to
+  # "enp87s0" once it is cabled (and confirm ErP/Deep Sleep is off in BIOS).
+  local.server.wakeOnLanInterface = null;
+  local.homeAssistant.enable = true;
+
   services.fstrim.enable = true;
 
   system.stateVersion = "26.05"; # match the release you installed
