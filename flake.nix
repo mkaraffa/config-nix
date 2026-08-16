@@ -32,5 +32,16 @@
           find . -name '*.nix' -not -path './.git/*' -exec nixfmt {} +
         '';
       };
+
+      # `nix flake check` — fail if any .nix file needs formatting.
+      checks.${system}.formatting =
+        pkgs.runCommand "check-formatting"
+          {
+            nativeBuildInputs = [ pkgs.nixfmt ];
+          }
+          ''
+            nixfmt --check $(find ${./.} -name '*.nix' -not -path '*/.git/*')
+            touch $out
+          '';
     };
 }
