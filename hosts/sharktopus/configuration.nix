@@ -34,6 +34,20 @@
   local.server.wakeOnLanInterface = null;
   local.homeAssistant.enable = true;
 
+  # Govee LAN API: the scan goes out to multicast 239.255.255.250:4001, but
+  # devices reply unicast to port 4002. That is a different tuple, so conntrack
+  # does not treat it as related and the default-deny input policy drops it.
+  networking.firewall.allowedUDPPorts = [
+    4001
+    4002
+  ];
+
+  # Home Assistant's HomeKit Bridge is discovered over mDNS but pairs over a
+  # TCP port chosen at setup time -- 21064 here, not the documented 21063.
+  # Without this an iPhone finds the bridge and then times out pairing.
+  # If the bridge is removed and re-added, re-check with: ss -tln
+  networking.firewall.allowedTCPPorts = [ 21064 ];
+
   services.fstrim.enable = true;
 
   system.stateVersion = "26.05"; # match the release you installed
