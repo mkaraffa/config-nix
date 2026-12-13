@@ -33,6 +33,9 @@
   # "enp87s0" once it is cabled (and confirm ErP/Deep Sleep is off in BIOS).
   local.server.wakeOnLanInterface = null;
   local.homeAssistant.enable = true;
+  # Sonoff ZBDongle-P (TI CC2652P). If the dongle is unplugged the container
+  # will fail to start until it is reinserted or this is set back to null.
+  local.homeAssistant.zigbeeDevice = "/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_2cae0e9c1122f0118859698fb887153e-if00-port0";
 
   # Govee LAN API: the scan goes out to multicast 239.255.255.250:4001, but
   # devices reply unicast to port 4002. That is a different tuple, so conntrack

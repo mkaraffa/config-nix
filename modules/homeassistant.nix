@@ -21,6 +21,18 @@ in
       '';
     };
 
+    zigbeeDevice = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_xxxx-if00-port0";
+      description = ''
+        Host path of a Zigbee coordinator to pass into the container. Use the
+        /dev/serial/by-id symlink, not /dev/ttyUSB0 — USB enumeration order is
+        not stable across reboots. Mapped to /dev/ttyUSB0 inside the container,
+        which is the path ZHA should be pointed at.
+      '';
+    };
+
     openFirewall = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -49,6 +61,9 @@ in
           # Raw sockets: real ICMP ping and MAC addresses in scan results.
           # Without this you silently fall back to slower TCP connect scans.
           "--cap-add=NET_RAW"
+        ]
+        ++ lib.optionals (cfg.zigbeeDevice != null) [
+          "--device=${cfg.zigbeeDevice}:/dev/ttyUSB0"
         ];
       };
     };
