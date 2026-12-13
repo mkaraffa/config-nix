@@ -18,7 +18,7 @@ for item in json.load(open(restore_path))["data"]:
     if st.get("entity_id") == ev:
         types = st.get("attributes", {}).get("event_types", [])
 print(f"{ev} reports event types: {types}")
-press = next((t for t in ("single", "toggle", "press", "short_press") if t in types), None)
+press = next((t for t in ("single", "single_press", "toggle", "press", "short_press") if t in types), None)
 if not press:
     sys.exit("No single-press event type found; press the button once, wait a minute, and re-run")
 
