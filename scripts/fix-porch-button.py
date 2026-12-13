@@ -1,0 +1,44 @@
+"""Rewrite one HA automation: Zigbee button event -> toggle one switch.
+
+Args: automations.yaml restore_state.json entity_registry.json
+Env:  AID (automation id), EV (event entity), SW (switch entity), DRY=1 to only print.
+"""
+import json, os, sys, yaml
+
+autos_path, restore_path, reg_path = sys.argv[1:4]
+aid, ev, sw = os.environ["AID"], os.environ["EV"], os.environ["SW"]
+
+reg = json.load(open(reg_path))["data"]["entities"]
+if not any(e["entity_id"] == sw for e in reg):
+    sys.exit(f"{sw} is not in the entity registry; not changing anything")
+
+types = []
+for item in json.load(open(restore_path))["data"]:
+    st = item.get("state", {})
+    if st.get("entity_id") == ev:
+        types = st.get("attributes", {}).get("event_types", [])
+print(f"{ev} reports event types: {types}")
+press = next((t for t in ("single", "toggle", "press", "short_press") if t in types), None)
+if not press:
+    sys.exit("No single-press event type found; press the button once, wait a minute, and re-run")
+
+autos = yaml.safe_load(open(autos_path)) or []
+matches = [a for a in autos if str(a.get("id")) == aid]
+if len(matches) != 1:
+    sys.exit(f"Expected one automation with id {aid}, found {len(matches)}")
+a = matches[0]
+a["triggers"] = [{"trigger": "state", "entity_id": ev, "not_from": ["unavailable", "unknown"]}]
+a["conditions"] = [{"condition": "state", "entity_id": ev, "attribute": "event_type", "state": press}]
+a["actions"] = [{"action": "switch.toggle", "target": {"entity_id": sw}}]
+a["mode"] = "single"
+
+print(f"\nNew automation '{a.get('alias')}':")
+print(yaml.safe_dump([a], sort_keys=False, allow_unicode=True))
+if os.environ.get("DRY") == "1":
+    sys.exit(0)
+out = autos_path + ".new"
+with open(out, "w") as f:
+    yaml.safe_dump(autos, f, sort_keys=False, allow_unicode=True)
+yaml.safe_load(open(out))  # must parse back
+os.replace(out, autos_path)
+print("automations.yaml updated")
